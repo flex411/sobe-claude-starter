@@ -1,0 +1,23 @@
+{% for note in notes %}
+<tr class="border-b border-gray-100 hover:bg-gray-50">
+    <td class="px-6 py-4">
+        <div class="font-medium text-gray-900">{{ note.title }}</div>
+        {% if note.body %}
+        <div class="text-sm text-gray-500 mt-1 truncate max-w-md">{{ note.body[:100] }}</div>
+        {% endif %}
+    </td>
+    <td class="px-6 py-4 text-sm text-gray-500">
+        {{ note.updated_at.strftime('%b %d, %Y %H:%M') }}
+    </td>
+    <td class="px-6 py-4 text-right space-x-3">
+        <a href="/notes/{{ note.id }}/edit"
+           class="text-blue-600 hover:text-blue-800 text-sm font-medium">Edit</a>
+        <button hx-delete="/notes/{{ note.id }}"
+                hx-target="#notes-table"
+                hx-confirm="Delete this note?"
+                class="text-red-600 hover:text-red-800 text-sm font-medium">
+            Delete
+        </button>
+    </td>
+</tr>
+{% endfor %}

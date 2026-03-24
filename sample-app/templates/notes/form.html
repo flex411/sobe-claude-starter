@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit Note" if note and note.id is defined else "New Note" }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">
+        {{ "Edit Note" if note and note.id is defined else "New Note" }}
+    </h1>
+
+    <form method="post" class="bg-white shadow rounded-lg p-6 space-y-4">
+        <div>
+            <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+            <input type="text" name="title" id="title"
+                   value="{{ note.title if note else '' }}"
+                   maxlength="200"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500
+                          {% if errors.get('title') %}border-red-500{% endif %}"
+                   placeholder="Enter a title...">
+            {% if errors.get('title') %}
+            <p class="text-red-600 text-sm mt-1">{{ errors.title }}</p>
+            {% endif %}
+        </div>
+
+        <div>
+            <label for="body" class="block text-sm font-medium text-gray-700 mb-1">Body</label>
+            <textarea name="body" id="body" rows="6"
+                      class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      placeholder="Write your note...">{{ note.body if note else '' }}</textarea>
+        </div>
+
+        <div class="flex items-center gap-3 pt-2">
+            <button type="submit"
+                    class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition">
+                {{ "Save Changes" if note and note.id is defined else "Create Note" }}
+            </button>
+            <a href="/notes" class="text-gray-500 hover:text-gray-700">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
