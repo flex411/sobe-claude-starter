@@ -6,25 +6,19 @@ A batteries-included template for Salas O'Brien citizen developers to build prod
 
 ### Claude Code Configuration
 - **CLAUDE.md** — Engineering standards and conventions automatically enforced in every session
-- **Custom skills** — SOBE-specific workflows as markdown files:
-  - `sobe-standards` — Engineering standards checklist
-  - `deploy-check` — Pre-deployment verification
-  - `new-endpoint` — Guided API endpoint creation
-  - `scaffold-project` — Full project scaffolding from requirements
-
-### Recommended Plugins
-- **superpowers** — Planning, debugging, code review, TDD, and parallel agent workflows
-- **frontend-design** — Production-grade UI generation
-- **ralph-loop** — Recurring task scheduling
+- **`.claude/settings.json`** — Pre-configured permissions so common commands run without prompts
+- **16 custom skills** — SOBE-specific workflows as markdown files (see full list below)
+- **CHEAT-SHEET.md** — Copy-paste prompt guide for citizen developers
 
 ### Sample Application
-A working FastAPI + PostgreSQL + Docker starter in `sample-app/`:
+A working FastAPI + PostgreSQL + Docker starter in `sample-app/` with a **complete CRUD example** (Notes):
+- Full Notes feature: model, API routes, HTMX web pages, tests
 - Async SQLAlchemy with UUID primary keys and timestamps
 - Docker Compose with health checks and fully configurable ports, users, and databases
 - Environment-variable-driven configuration (nothing hardcoded)
 - Loopback-only binding by default
 - Non-root container user
-- Health check endpoint
+- Home page, health check endpoint, Tailwind CSS static build
 - Test scaffold with pytest
 
 ### GitHub Templates
@@ -58,7 +52,7 @@ curl http://localhost:8000/health
 
 ### 4. Start building
 
-Open Claude Code in the project directory and describe what you want to build. The CLAUDE.md file and skills will guide Claude to follow SOBE conventions automatically.
+Open Claude Code in the project directory and describe what you want to build. Check out `CHEAT-SHEET.md` for copy-paste prompts to get started fast.
 
 ## Starting a New Project
 
@@ -74,6 +68,48 @@ Two options:
 2. Tell Claude: "Scaffold a new project for [describe your app]"
 3. The `scaffold-project` skill will guide the process
 
+## Available Skills
+
+Skills are invoked contextually — just describe what you need:
+
+### Building Features
+| Skill | What to say |
+|---|---|
+| Scaffold Project | "Start a new project for [describe your app]" |
+| CRUD Page | "Build a page to manage [employees/projects/etc]" |
+| New Endpoint | "Create an endpoint for [describe what it does]" |
+| Add Form | "Add a form to collect [user feedback/survey data/etc]" |
+| Add Dashboard | "Create a dashboard showing [stats/metrics/recent items]" |
+| Add Search | "Add search to the [items] page" |
+| Add Export | "Add CSV export to the [items] page" |
+| Add Auth | "Add login and registration to my app" |
+| Connect API | "Connect to [Jira/ServiceNow/weather API/etc]" |
+| Background Task | "Add a background task to sync [data] from [source]" |
+
+### Database
+| Skill | What to say |
+|---|---|
+| DB Migrate | "Help me create and run an Alembic migration" |
+
+### Troubleshooting & Learning
+| Skill | What to say |
+|---|---|
+| Debug | "I'm getting this error: [paste error]" |
+| Fix Docker | "Docker won't start, help me troubleshoot" |
+| Explain | "Explain [file/function] in plain English" |
+
+### Quality & Deployment
+| Skill | What to say |
+|---|---|
+| SOBE Standards | "Check this code against our standards" |
+| Deploy Check | "Run the pre-deploy checklist" |
+
+## Pre-Configured Permissions
+
+The `.claude/settings.json` pre-approves common development commands so you don't get prompted for every action:
+- **Approved**: ruff, pytest, docker, git (read operations + commits), alembic, npm/npx, common shell utilities
+- **Not auto-approved** (requires confirmation): git push, destructive operations, production commands
+
 ## Project Standards
 
 All standards are defined in `CLAUDE.md` and automatically enforced. Key points:
@@ -82,40 +118,41 @@ All standards are defined in `CLAUDE.md` and automatically enforced. Key points:
 - **Security**: No hardcoded secrets, loopback-only bindings, non-root containers
 - **Configuration**: Everything configurable via env vars — ports, DB credentials, log levels, timeouts
 - **Performance**: `asyncio.gather()` for independent operations, connection pooling
-- **Frontend**: Tailwind CSS static builds only (never CDN)
+- **Frontend**: Jinja2 + HTMX + Tailwind CSS static builds (never CDN)
 - **Quality**: Type hints, async/await, ruff linting, tests required
 - **Git**: Feature branches, PRs for review, imperative commit messages
 
-## Available Skills
+## Sample App Structure
 
-Skills are invoked contextually — just describe what you need:
+```
+sample-app/
+├── src/
+│   ├── main.py              # FastAPI app with routers registered
+│   ├── config.py             # Settings from env vars
+│   ├── database.py           # Async SQLAlchemy engine
+│   ├── models/
+│   │   ├── base.py           # Base model (UUID PK + timestamps)
+│   │   └── note.py           # Example: Note model
+│   ├── crud/
+│   │   └── notes.py          # Example: CRUD operations
+│   ├── api/
+│   │   └── notes.py          # Example: JSON API routes
+│   └── web/
+│       └── notes.py          # Example: HTMX web routes
+├── templates/
+│   ├── base.html             # Base layout with Tailwind + HTMX
+│   ├── home.html             # Home page
+│   └── notes/                # Example: CRUD templates
+│       ├── list.html         # List view with table
+│       ├── form.html         # Create/edit form
+│       └── _rows.html        # HTMX partial for table rows
+├── tests/
+│   ├── test_health.py        # Health check test
+│   └── test_notes_api.py     # Example: CRUD tests
+├── docker-compose.yml
+├── Dockerfile
+├── .env.example
+└── requirements.txt
+```
 
-| Skill | Trigger |
-|---|---|
-| SOBE Standards | "Check this code against our standards" |
-| Deploy Check | "Run the pre-deploy checklist" |
-| New Endpoint | "Create an endpoint for..." |
-| Scaffold Project | "Start a new project for..." |
-
-## Plugin Capabilities
-
-After running `setup.sh`, you'll have access to:
-
-| Plugin | What it does |
-|---|---|
-| superpowers | Brainstorming, planning, TDD, debugging, code review, parallel agents |
-| frontend-design | High-quality web UI generation |
-| ralph-loop | Schedule recurring prompts (e.g., "check build status every 5 min") |
-
-## Standards Baked In
-
-These patterns came from real code reviews and are enforced by CLAUDE.md:
-
-1. **No hardcoded config** — DB credentials, ports, timeouts, log levels all come from env vars
-2. **Loopback by default** — App binds to `127.0.0.1`, not `0.0.0.0`
-3. **Parallel async** — Independent async calls use `asyncio.gather()`, never sequential awaits
-4. **Static Tailwind** — Pre-built CSS committed to repo, no CDN dependency
-5. **EXPOSE in Dockerfile** — Always declare exposed ports
-6. **Non-root containers** — Every Dockerfile creates and switches to `appuser`
-7. **Health checks** — Every service has a health check in docker-compose.yml
-8. **Auto-sync option** — Apps that fetch external data support `AUTO_SYNC_ON_STARTUP`
+This structure is the pattern all new features should follow. When you ask Claude to "build a page to manage X", it will create the same model/crud/api/web/template structure.

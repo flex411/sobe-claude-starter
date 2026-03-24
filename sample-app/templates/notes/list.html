@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Notes{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Notes</h1>
+    <a href="/notes/new"
+       class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+        + New Note
+    </a>
+</div>
+
+{% if message %}
+<div class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg mb-4">
+    {{ message }}
+</div>
+{% endif %}
+
+<div class="bg-white shadow rounded-lg overflow-hidden">
+    <table class="w-full text-left">
+        <thead class="bg-gray-50 border-b border-gray-200">
+            <tr>
+                <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+                <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Updated</th>
+                <th class="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody id="notes-table" hx-target="this" hx-swap="innerHTML">
+            {% include "notes/_rows.html" %}
+        </tbody>
+    </table>
+
+    {% if not notes %}
+    <div class="px-6 py-12 text-center text-gray-400">
+        No notes yet. Click <strong>+ New Note</strong> to create one.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
